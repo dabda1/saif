@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سيف عبد الملك | مبدع ومبتكر</title>
+    <!-- تضمين مكتبة Tailwind CSS من CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- تضمين مكتبة Three.js من CDN للحركات ثلاثية الأبعاد -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- خطوط عربية جميلة -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <!-- أيقونات Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" xintegrity="sha512-iecdLp3p7Bq/Hl2kI0FzFvPz0z9P3T3yXmGv2f2D3P2F2E4+8lI4x5R5V5P5l6K5V5S5L5U5P5F2Q5L2Q5N5P5J5N5F5A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        /* إضافة خطوط عربية إلى الموقع */
+        body {
+            font-family: 'Cairo', 'Inter', sans-serif;
+            background-color: #0d1117;
+            color: #c9d1d9;
+            direction: rtl;
+            overflow-x: hidden;
+        }
+
+        /* تنسيقات خاصة للخلفية ثلاثية الأبعاد */
+        #hero-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            opacity: 0.2;
+        }
+
+        /* تنسيقات الأنيمايشن (الحركات) */
+        .fade-in {
+            opacity: 0;
+            animation: fadeIn 1s ease-in-out forwards;
+        }
+
+        .slide-up {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: slideUp 1s ease-in-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* تأثيرات الظهور عند التمرير */
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        .scroll-reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* تأثيرات التحويم على الأيقونات */
+        .icon-hover:hover {
+            transform: scale(1.1);
+            transition: transform 0.3s ease;
+        }
+
+        /* تنسيقات البطاقات */
+        .card {
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            transition: box-shadow 0.3s ease;
+        }
+        .card:hover {
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        /* تنسيقات زر الاتصال */
+        .cta-button {
+            background: linear-gradient(to right, #007bff, #0056b3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 15px rgba(0, 123, 255, 0.4);
+        }
+
+        /* تنسيقات لزر القائمة في الموبايل */
+        #mobile-menu-btn span {
+            display: block;
+            width: 25px;
+            height: 3px;
+            background-color: #c9d1d9;
+            margin: 5px auto;
+            transition: all 0.3s ease-in-out;
+        }
+        #mobile-menu-btn.open span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+        #mobile-menu-btn.open span:nth-child(2) { opacity: 0; }
+        #mobile-menu-btn.open span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+        
+        .ai-idea-container {
+            min-height: 100px;
+            transition: all 0.5s ease;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- قسم القائمة العلوية (Header) -->
+    <header class="fixed top-0 left-0 w-full z-50 p-4 bg-transparent backdrop-blur-md">
+        <nav class="container mx-auto flex justify-between items-center px-4">
+            <a href="#" class="text-2xl font-bold text-white fade-in" style="animation-delay: 0.1s;">سيف عبد الملك</a>
+            <!-- قائمة سطح المكتب -->
+            <ul class="hidden md:flex space-x-4 space-x-reverse text-lg">
+                <li><a href="#about" class="text-gray-400 hover:text-white transition-colors fade-in" style="animation-delay: 0.2s;">عنّي</a></li>
+                <li><a href="#skills" class="text-gray-400 hover:text-white transition-colors fade-in" style="animation-delay: 0.3s;">مهاراتي</a></li>
+                <li><a href="#portfolio" class="text-gray-400 hover:text-white transition-colors fade-in" style="animation-delay: 0.4s;">أعمالي</a></li>
+                <li><a href="#contact" class="text-gray-400 hover:text-white transition-colors fade-in" style="animation-delay: 0.5s;">تواصل معي</a></li>
+            </ul>
+            <!-- زر قائمة الموبايل -->
+            <button id="mobile-menu-btn" class="md:hidden flex flex-col items-center justify-center p-2 rounded-md transition-all">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </nav>
+        <!-- قائمة الموبايل المنبثقة -->
+        <div id="mobile-menu" class="hidden md:hidden fixed top-0 right-0 h-full w-2/3 bg-gray-900 bg-opacity-90 backdrop-blur-md z-40 p-8 shadow-lg">
+            <ul class="flex flex-col space-y-8 text-xl mt-20 text-center">
+                <li><a href="#about" class="text-white hover:text-blue-400">عنّي</a></li>
+                <li><a href="#skills" class="text-white hover:text-blue-400">مهاراتي</a></li>
+                <li><a href="#portfolio" class="text-white hover:text-blue-400">أعمالي</a></li>
+                <li><a href="#contact" class="text-white hover:text-blue-400">تواصل معي</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main>
+        <!-- قسم المقدمة (Hero Section) مع الخلفية ثلاثية الأبعاد -->
+        <section id="hero" class="relative h-screen flex items-center justify-center text-center overflow-hidden">
+            <canvas id="hero-canvas"></canvas>
+            <div class="relative z-10 flex flex-col items-center p-4">
+                <h1 class="text-5xl md:text-7xl font-extrabold text-white mb-4 slide-up" style="animation-delay: 0.6s;">سيف عبد الملك</h1>
+                <p class="text-lg md:text-2xl text-gray-300 mb-8 max-w-2xl slide-up" style="animation-delay: 0.8s;">مبدع، ومبتكر يجسد الأفكار في مشاريع استثنائية.</p>
+                <a href="#portfolio" class="cta-button text-white font-bold py-3 px-8 rounded-full shadow-lg text-xl slide-up" style="animation-delay: 1s;">شاهد أعمالي</a>
+            </div>
+        </section>
+
+        <!-- قسم عني (About Me) -->
+        <section id="about" class="container mx-auto py-20 px-4">
+            <div class="flex flex-col md:flex-row items-center gap-12">
+                <div class="md:w-1/2 scroll-reveal">
+                    <img src="https://placehold.co/600x600/1e293b/d1d5db?text=صورة+سيف+عبد+الملك" alt="صورة سيف عبد الملك" class="w-full h-auto object-cover rounded-3xl shadow-xl border border-gray-700">
+                </div>
+                <div class="md:w-1/2 scroll-reveal">
+                    <h2 class="text-4xl font-bold mb-4">قصتي</h2>
+                    <p class="text-gray-400 leading-relaxed text-lg mb-4">
+                        أنا سيف عبد الملك، مبدع ومبتكر شغوف بتحويل الأفكار إلى واقع ملموس. بدأت رحلتي في عالم الإبداع منذ سنوات، واكتشفت أن شغفي الحقيقي يكمن في إنشاء مشاريع فريدة وقصص مؤثرة.
+                    </p>
+                    <p class="text-gray-400 leading-relaxed text-lg">
+                        أؤمن بأن الإبداع هو وسيلة للتواصل، وإثارة المشاعر، وترك انطباع لا ينسى. أسعى دائمًا لتقديم أعمال مبتكرة تتجاوز التوقعات وتلهم الآخرين.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- قسم المهارات (Skills) -->
+        <section id="skills" class="container mx-auto py-20 px-4 scroll-reveal">
+            <h2 class="text-center text-4xl font-bold mb-12">مهاراتي</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- بطاقة المهارة 1 -->
+                <div class="card p-6 rounded-2xl text-center hover:shadow-2xl transition-shadow duration-300">
+                    <i class="fas fa-project-diagram text-5xl text-blue-400 mb-4"></i>
+                    <h3 class="text-2xl font-bold mb-2">إدارة المشاريع الإبداعية</h3>
+                    <p class="text-gray-400">تحويل الأفكار إلى خطط عمل ناجحة.</p>
+                    <button class="ai-idea-btn mt-4 px-4 py-2 bg-blue-600 text-white font-bold rounded-full hover:bg-blue-700 transition-colors" data-skill="إدارة المشاريع الإبداعية">فكرة مشروع ✨</button>
+                </div>
+                <!-- بطاقة المهارة 2 -->
+                <div class="card p-6 rounded-2xl text-center hover:shadow-2xl transition-shadow duration-300">
+                    <i class="fas fa-lightbulb text-5xl text-blue-400 mb-4"></i>
+                    <h3 class="text-2xl font-bold mb-2">تطوير الأفكار</h3>
+                    <p class="text-gray-400">بناء مفاهيم مبتكرة ومميزة.</p>
+                    <button class="ai-idea-btn mt-4 px-4 py-2 bg-blue-600 text-white font-bold rounded-full hover:bg-blue-700 transition-colors" data-skill="تطوير الأفكار">فكرة مشروع ✨</button>
+                </div>
+                <!-- بطاقة المهارة 3 -->
+                <div class="card p-6 rounded-2xl text-center hover:shadow-2xl transition-shadow duration-300">
+                    <i class="fas fa-paint-brush text-5xl text-blue-400 mb-4"></i>
+                    <h3 class="text-2xl font-bold mb-2">الرسم اليدوي والرقمي</h3>
+                    <p class="text-gray-400">إنشاء لوحات فنية فريدة عبر الوسائل المختلفة.</p>
+                    <button class="ai-idea-btn mt-4 px-4 py-2 bg-blue-600 text-white font-bold rounded-full hover:bg-blue-700 transition-colors" data-skill="الرسم اليدوي والرقمي">فكرة مشروع ✨</button>
+                </div>
+                <!-- بطاقة المهارة 4 -->
+                <div class="card p-6 rounded-2xl text-center hover:shadow-2xl transition-shadow duration-300">
+                    <i class="fas fa-camera text-5xl text-blue-400 mb-4"></i>
+                    <h3 class="text-2xl font-bold mb-2">تصوير فوتوغرافي</h3>
+                    <p class="text-gray-400">التقاط اللحظات المميزة بعدسة فنان.</p>
+                    <button class="ai-idea-btn mt-4 px-4 py-2 bg-blue-600 text-white font-bold rounded-full hover:bg-blue-700 transition-colors" data-skill="تصوير فوتوغرافي">فكرة مشروع ✨</button>
+                </div>
+            </div>
+            <!-- حاوية لعرض فكرة المشروع -->
+            <div id="ai-idea-display" class="mt-12 p-6 card rounded-2xl text-center hidden ai-idea-container">
+                <h3 id="idea-title" class="text-2xl font-bold mb-2"></h3>
+                <p id="idea-text" class="text-gray-400"></p>
+                <div id="loading-indicator" class="hidden mt-4">
+                    <i class="fas fa-spinner fa-spin text-2xl text-blue-400"></i>
+                    <span class="ml-2">جاري توليد الفكرة...</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- قسم الأعمال (Portfolio) -->
+        <section id="portfolio" class="container mx-auto py-20 px-4 scroll-reveal">
+            <h2 class="text-center text-4xl font-bold mb-12">أعمالي الأخيرة</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- عنصر عمل 1 -->
+                <div class="group relative rounded-2xl overflow-hidden shadow-xl hover:scale-105 transition-transform duration-300">
+                    <img src="https://placehold.co/600x400/2f3a47/d1d5db?text=مشروع+فني+1" alt="عمل فني 1" class="w-full h-auto object-cover">
+                    <div class="absolute inset-0 bg-black bg-opacity-60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                        <h3 class="text-white text-2xl font-bold">مشروع فني عصري</h3>
+                    </div>
+                </div>
+                <!-- عنصر عمل 2 -->
+                <div class="group relative rounded-2xl overflow-hidden shadow-xl hover:scale-105 transition-transform duration-300">
+                    <img src="https://placehold.co/600x400/2f3a47/d1d5db?text=مشروع+فني+2" alt="عمل فني 2" class="w-full h-auto object-cover">
+                    <div class="absolute inset-0 bg-black bg-opacity-60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                        <h3 class="text-white text-2xl font-bold">مشروع إبداعي متكامل</h3>
+                    </div>
+                </div>
+                <!-- عنصر عمل 3 -->
+                <div class="group relative rounded-2xl overflow-hidden shadow-xl hover:scale-105 transition-transform duration-300">
+                    <img src="https://placehold.co/600x400/2f3a47/d1d5db?text=مشروع+فني+3" alt="عمل فني 3" class="w-full h-auto object-cover">
+                    <div class="absolute inset-0 bg-black bg-opacity-60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                        <h3 class="text-white text-2xl font-bold">مشروع رسم يدوي</h3>
+                    </div>
+                </div>
+                <!-- عنصر عمل 4 -->
+                <div class="group relative rounded-2xl overflow-hidden shadow-xl hover:scale-105 transition-transform duration-300">
+                    <img src="https://placehold.co/600x400/2f3a47/d1d5db?text=مشروع+فني+4" alt="عمل فني 4" class="w-full h-auto object-cover">
+                    <div class="absolute inset-0 bg-black bg-opacity-60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                        <h3 class="text-white text-2xl font-bold">مشروع تصوير</h3>
+                    </div>
+                </div>
+                <!-- عنصر عمل 5 -->
+                <div class="group relative rounded-2xl overflow-hidden shadow-xl hover:scale-105 transition-transform duration-300">
+                    <img src="https://placehold.co/600x400/2f3a47/d1d5db?text=مشروع+فني+5" alt="عمل فني 5" class="w-full h-auto object-cover">
+                    <div class="absolute inset-0 bg-black bg-opacity-60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                        <h3 class="text-white text-2xl font-bold">مشروع تصوير فوتوغرافي</h3>
+                    </div>
+                </div>
+                <!-- عنصر عمل 6 -->
+                <div class="group relative rounded-2xl overflow-hidden shadow-xl hover:scale-105 transition-transform duration-300">
+                    <img src="https://placehold.co/600x400/2f3a47/d1d5db?text=مشروع+فني+6" alt="عمل فني 6" class="w-full h-auto object-cover">
+                    <div class="absolute inset-0 bg-black bg-opacity-60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                        <h3 class="text-white text-2xl font-bold">مشروع فني رقمي</h3>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- قسم التواصل (Contact) -->
+        <section id="contact" class="container mx-auto py-20 px-4 scroll-reveal">
+            <h2 class="text-center text-4xl font-bold mb-12">تواصل معي</h2>
+            <div class="max-w-2xl mx-auto card p-8 rounded-2xl shadow-2xl">
+                <form id="contact-form" class="space-y-6">
+                    <div>
+                        <label for="name" class="block text-gray-300 mb-2">الاسم الكامل</label>
+                        <input type="text" id="name" name="name" class="w-full bg-gray-800 text-white p-3 rounded-md border border-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                    </div>
+                    <div>
+                        <label for="email" class="block text-gray-300 mb-2">البريد الإلكتروني</label>
+                        <input type="email" id="email" name="email" class="w-full bg-gray-800 text-white p-3 rounded-md border border-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="أدخل بريدك الإلكتروني" required>
+                    </div>
+                    <div>
+                        <label for="message" class="block text-gray-300 mb-2">رسالتك</label>
+                        <textarea id="message" name="message" rows="5" class="w-full bg-gray-800 text-white p-3 rounded-md border border-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500" required></textarea>
+                    </div>
+                    <button type="submit" class="cta-button text-white font-bold py-3 px-8 rounded-full w-full">إرسال الرسالة</button>
+                </form>
+                <div id="form-message" class="mt-4 text-center text-green-400 hidden">
+                    تم إرسال رسالتك بنجاح!
+                </div>
+                <div class="flex justify-center space-x-6 space-x-reverse mt-8">
+                    <a href="#" class="icon-hover text-gray-400 hover:text-blue-500" aria-label="LinkedIn">
+                        <i class="fab fa-linkedin text-3xl"></i>
+                    </a>
+                    <a href="#" class="icon-hover text-gray-400 hover:text-blue-500" aria-label="Behance">
+                        <i class="fab fa-behance-square text-3xl"></i>
+                    </a>
+                    <a href="#" class="icon-hover text-gray-400 hover:text-blue-500" aria-label="Instagram">
+                        <i class="fab fa-instagram text-3xl"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- قسم الفوتر (Footer) -->
+    <footer class="bg-gray-900 text-center py-8 border-t border-gray-700">
+        <p class="text-gray-400">&copy; 2024 سيف عبد الملك. جميع الحقوق محفوظة.</p>
+    </footer>
+
+    <script>
+        // كود JavaScript للحركات وتفاعلات الموقع
+        
+        // ===================================
+        // 1. كود الخلفية التفاعلية ثلاثية الأبعاد (Three.js)
+        // ===================================
+        window.onload = function() {
+            const canvas = document.getElementById('hero-canvas');
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+
+            // أضواء (Lights)
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+            scene.add(ambientLight);
+            const pointLight = new THREE.PointLight(0xffffff, 1);
+            pointLight.position.set(5, 5, 5);
+            scene.add(pointLight);
+
+            // كود لإنشاء 100 شكل هندسي (مكعبات)
+            const shapes = [];
+            const geometry = new THREE.IcosahedronGeometry(0.5); // شكل جميل ومتعدد الأوجه
+            const material = new THREE.MeshStandardMaterial({
+                color: 0x007bff,
+                emissive: 0x0056b3,
+                emissiveIntensity: 0.5,
+                metalness: 0.8,
+                roughness: 0.2
+            });
+
+            for (let i = 0; i < 100; i++) {
+                const shape = new THREE.Mesh(geometry, material);
+                shape.position.set(
+                    (Math.random() - 0.5) * 20,
+                    (Math.random() - 0.5) * 20,
+                    (Math.random() - 0.5) * 20
+                );
+                shape.rotation.set(
+                    Math.random() * Math.PI,
+                    Math.random() * Math.PI,
+                    Math.random() * Math.PI
+                );
+                shapes.push(shape);
+                scene.add(shape);
+            }
+
+            camera.position.z = 5;
+
+            // حلقة الأنيمايشن
+            function animate() {
+                requestAnimationFrame(animate);
+
+                // تحريك الأشكال
+                shapes.forEach(shape => {
+                    shape.rotation.x += 0.005;
+                    shape.rotation.y += 0.005;
+                });
+
+                // تدوير الكاميرا ببطء
+                camera.position.x = Math.sin(Date.now() * 0.0001) * 3;
+                camera.position.y = Math.cos(Date.now() * 0.0001) * 3;
+                camera.lookAt(scene.position);
+
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            // جعل الخلفية ثلاثية الأبعاد تتجاوب مع تغيير حجم الشاشة
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        };
+
+        // ===================================
+        // 2. كود ظهور العناصر عند التمرير (Scroll Reveal)
+        // ===================================
+        const scrollRevealElements = document.querySelectorAll('.scroll-reveal');
+
+        function checkVisibility() {
+            scrollRevealElements.forEach(element => {
+                const rect = element.getBoundingClientRect();
+                if (rect.top < window.innerHeight - 100) {
+                    element.classList.add('visible');
+                }
+            });
+        }
+
+        window.addEventListener('scroll', checkVisibility);
+        checkVisibility(); // فحص العناصر عند تحميل الصفحة
+
+        // ===================================
+        // 3. كود قائمة الموبايل (Mobile Menu)
+        // ===================================
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileMenuLinks = document.querySelectorAll('#mobile-menu a');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+            mobileMenuBtn.classList.toggle('open');
+        });
+
+        // إغلاق القائمة عند الضغط على أي رابط
+        mobileMenuLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+                mobileMenuBtn.classList.remove('open');
+            });
+        });
+
+        // ===================================
+        // 4. كود نموذج الاتصال (Contact Form)
+        // ===================================
+        const contactForm = document.getElementById('contact-form');
+        const formMessage = document.getElementById('form-message');
+
+        contactForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            // هنا يمكنك إضافة كود لإرسال البيانات إلى خادم
+            // ولكن في هذا المثال، سنقوم بعرض رسالة نجاح فقط
+            console.log('Form submitted!');
+            console.log('Name:', contactForm.elements['name'].value);
+            console.log('Email:', contactForm.elements['email'].value);
+            console.log('Message:', contactForm.elements['message'].value);
+
+            formMessage.classList.remove('hidden');
+            contactForm.reset();
+            setTimeout(() => {
+                formMessage.classList.add('hidden');
+            }, 5000); // إخفاء الرسالة بعد 5 ثواني
+        });
+
+        // ===================================
+        // 5. ميزة توليد الأفكار باستخدام Gemini API
+        // ===================================
+        const aiIdeaButtons = document.querySelectorAll('.ai-idea-btn');
+        const ideaDisplayContainer = document.getElementById('ai-idea-display');
+        const ideaTitle = document.getElementById('idea-title');
+        const ideaText = document.getElementById('idea-text');
+        const loadingIndicator = document.getElementById('loading-indicator');
+
+        // دالة تقوم بالاتصال بـ Gemini API
+        async function getAiIdea(skill) {
+            ideaTitle.textContent = '';
+            ideaText.textContent = '';
+            ideaDisplayContainer.classList.remove('hidden');
+            loadingIndicator.classList.remove('hidden');
+
+            try {
+                // نص الطلب الذي سيتم إرساله إلى Gemini
+                const prompt = `أنا مبدع ومبتكر متخصص في ${skill}. اقترح فكرة مشروع إبداعية ومبتكرة يمكنني العمل عليها. أعطني عنوانًا للفكرة ووصفًا موجزًا لها. يجب أن يكون الرد باللغة العربية.`;
+                let chatHistory = [];
+                chatHistory.push({ role: "user", parts: [{ text: prompt }] });
+                const payload = { contents: chatHistory };
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+                
+                let retries = 0;
+                let response;
+
+                while (retries < 5) {
+                    try {
+                        response = await fetch(apiUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+
+                        if (response.status === 429) {
+                            const delay = Math.pow(2, retries) * 1000;
+                            await new Promise(resolve => setTimeout(resolve, delay));
+                            retries++;
+                            continue;
+                        }
+
+                        if (!response.ok) {
+                            if (response.status === 401 || response.status === 403) {
+                                throw new Error(`HTTP error! status: ${response.status}. Please check your API key.`);
+                            }
+                            throw new Error(`HTTP error! status: ${response.status}`);
+                        }
+
+                        const result = await response.json();
+                        if (result.candidates && result.candidates.length > 0 &&
+                            result.candidates[0].content && result.candidates[0].content.parts &&
+                            result.candidates[0].content.parts.length > 0) {
+                            const text = result.candidates[0].content.parts[0].text;
+                            
+                            const lines = text.split('\n');
+                            let title = 'فكرة مشروع جديدة';
+                            let description = text;
+
+                            if (lines.length > 1) {
+                                title = lines[0].replace('**', '').replace('**', '').trim();
+                                description = lines.slice(1).join('\n').trim();
+                            }
+
+                            ideaTitle.textContent = title;
+                            ideaText.textContent = description;
+
+                        } else {
+                            ideaTitle.textContent = 'خطأ';
+                            ideaText.textContent = 'لم يتمكن الذكاء الاصطناعي من توليد فكرة. يرجى المحاولة مرة أخرى.';
+                        }
+                        break; 
+                    } catch (error) {
+                        console.error("Fetch error:", error);
+                        if (error.message.includes('401') || error.message.includes('403')) {
+                            ideaTitle.textContent = 'خطأ في المصادقة';
+                            ideaText.textContent = 'حدث خطأ في المصادقة. قد يكون مفتاح API غير صحيح أو مفقود. يرجى التحقق من مفتاح API.';
+                        } else {
+                            ideaTitle.textContent = 'خطأ';
+                            ideaText.textContent = 'حدث خطأ أثناء الاتصال بالذكاء الاصطناعي.';
+                        }
+                        break; 
+                    }
+                }
+            } finally {
+                loadingIndicator.classList.add('hidden');
+            }
+        }
+
+        // إضافة مستمعي الأحداث للأزرار
+        aiIdeaButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const skill = button.dataset.skill;
+                getAiIdea(skill);
+            });
+        });
+
+    </script>
+</body>
+</html>
